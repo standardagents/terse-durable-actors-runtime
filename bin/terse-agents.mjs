@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
+import { parseArgs } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
+
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
 const [command, ...args] = process.argv.slice(2);
@@ -24,7 +27,7 @@ async function init(directory) {
   const example = 'agents/packed/standardagent-example';
   await cp(new URL(example, root), join(target, example), { recursive: true });
   await cp(new URL('tsconfig.json', root), join(target, 'tsconfig.json'));
-  // A portable host can install the private runtime in a remote build without a GitHub credential.
+  // Bundle the selected runtime so a remote build installs the same version.
   const vendor = join(target, 'vendor');
   await mkdir(vendor);
   const archiveName = execFileSync('npm', ['pack', '--ignore-scripts', '--silent', '--pack-destination', vendor], {
@@ -43,13 +46,46 @@ async function init(directory) {
   console.log('Created ' + target + '\nRun npm install and npm run dev there. In another terminal, use npm run agent -- --list.');
 }
 
+async function run(args) {
+  const { values, positionals: [agent, content] } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { thread: { type: 'string' }, list: { type: 'boolean' } },
+  });
+
+  const { thread } = await import('../src/client.mjs');
+  if (values.list) {
+    console.log((await thread('catalog').entries()).join('\n'));
+  } else if (!agent || !content) {
+    console.error('Usage: terse-agents run [--thread ID] PACKAGE/AGENT "message"\n       terse-agents run --list');
+    process.exitCode = 2;
+  } else {
+    const id = values.thread ?? crypto.randomUUID();
+    const actor = thread(id);
+    await actor.create({ agent, ownerId: process.env.THREAD_OWNER ?? 'cli-user' });
+    console.error('Thread ' + id);
+    const start = (await actor.read()).messages.length;
+    await actor.send({ content });
+    let snapshot;
+    do {
+      await delay(200);
+      snapshot = await actor.read();
+    } while (snapshot.pending || snapshot.running || snapshot.status?.state === 'running');
+    // The last execution error remains in the audit record after a later success.
+    if (snapshot.status?.state === 'failed' || typeof snapshot.error === 'string') {
+      throw new Error(JSON.stringify(snapshot.error ?? snapshot.status));
+    }
+    for (const message of snapshot.messages.slice(start)) {
+      if (message.role === 'assistant' && !message.silent && message.content) console.log(message.content);
+    }
+  }
+}
+
 try {
   if (command === 'init' && args.length === 1) await init(args[0]);
   else if (command === 'discover' && !args.length) await import('../scripts/discover.mjs');
-  else if (command === 'run') {
-    process.argv.splice(2, 1);
-    await import('../scripts/run.mjs');
-  } else if (command === '--version') console.log(manifest.version);
+  else if (command === 'run') await run(args);
+  else if (command === '--version') console.log(manifest.version);
   else if (!command || command === '--help') console.log(usage);
   else throw new Error(usage);
 } catch (error) {

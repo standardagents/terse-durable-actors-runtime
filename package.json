@@ -10,7 +10,7 @@
     "example": "node scripts/example.mjs",
     "deploy": "npm run prepare:agents && terse deploy",
     "typecheck": "tsc --noEmit",
-    "agent": "node scripts/run.mjs",
+    "agent": "node bin/terse-agents.mjs run",
     "conformance": "node scripts/conformance.mjs"
   },
   "dependencies": {
@@ -48,9 +48,9 @@
     "src",
     "bin",
     "scripts/discover.mjs",
-    "scripts/run.mjs",
     "agents/packed/standardagent-example",
-    "tsconfig.json"
+    "tsconfig.json",
+    "docs"
   ],
   "private": true
 }
