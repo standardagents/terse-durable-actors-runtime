@@ -8,10 +8,10 @@ Run a packed [Standard Agent](https://standardagentspec.org/) as a [Terse Durabl
 
 ## Run your first agent
 
-Create a host project from the versioned runtime:
+Create a host project from the versioned runtime. The command permits npm 12 to fetch this one direct Git dependency.
 
 ```sh
-npm exec --yes --package=git+ssh://git@github.com/standardagents/terse-durable-actors-runtime.git#v0.1.0 -- terse-agents init my-actors
+npm exec --yes --allow-git=root --package=git+ssh://git@github.com/standardagents/terse-durable-actors-runtime.git#v0.1.1 -- terse-agents init my-actors
 cd my-actors
 npm install
 npm run dev

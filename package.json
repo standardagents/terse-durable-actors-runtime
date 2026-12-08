@@ -1,6 +1,6 @@
 {
   "name": "@standardagents/terse-durable-actors-runtime",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "prepare:agents": "node scripts/discover.mjs",
