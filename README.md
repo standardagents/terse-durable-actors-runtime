@@ -85,3 +85,5 @@ npm run dev
 The checkout is also a runnable actor project. In a second terminal, `npm run example` sends two messages to a fresh thread and checks the durable counter.
 
 The implementation targets the [Standard Agent Specification 0.2.0 core runtime](https://standardagentspec.org/0.2.0/infrastructure/runtime) and [packed package format](https://standardagentspec.org/0.2.0/distribution/packaging). The conformance adapter declares the core profile only. To run the official installed suite, build the matching [conformance repository](https://github.com/standardagents/conformance) in a sibling directory named `conformance`, then run `npm run conformance -- --pm npm`. The runner also accepts `pnpm` or `yarn` and writes JSON reports under `conformance/results/`.
+
+For v0.1.0, the installed npm run passed all 2,382 core checks (2,133 MUST and 249 SHOULD) against suite commit `44972d0`. The harness separately recorded a 60-second intermediate wait in `subagents.injection.hidden` on profile `p1`: it waits for a third request before sending the follow-up that produces that request. All assertions for that scenario passed.
