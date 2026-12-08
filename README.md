@@ -1,4 +1,4 @@
-<a href="https://www.useterse.ai/"><img src="docs/durable-actors.png" alt="Durable Actors by Terse" width="280"></a>
+<img src="docs/terse-standard-agents.svg" alt="Durable Actors by Terse × Standard Agents" width="540">
 
 # Standard Agents on Terse Durable Actors
 
