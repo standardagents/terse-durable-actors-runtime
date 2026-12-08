@@ -1,0 +1,9 @@
+{
+  "name": "standardagent-example",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": { ".": { "import": "./index.mjs" } },
+  "keywords": ["standardagent"],
+  "standardagent": { "entryAgents": ["echo"], "threadEndpoints": ["count.get"] },
+  "peerDependencies": { "@standardagents/spec": ">=0.45.0" }
+}

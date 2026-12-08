@@ -1,0 +1,56 @@
+{
+  "name": "@standardagents/terse-durable-actors-runtime",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare:agents": "node scripts/discover.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dev": "npm run prepare:agents && terse actor dev",
+    "gateway": "node src/gateway.mjs",
+    "example": "node scripts/example.mjs",
+    "deploy": "npm run prepare:agents && terse deploy",
+    "typecheck": "tsc --noEmit",
+    "agent": "node scripts/run.mjs",
+    "conformance": "node scripts/conformance.mjs"
+  },
+  "dependencies": {
+    "@standardagents/spec": "0.45.14",
+    "terse-sdk": "0.25.3",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "bun": "^1.4.5",
+    "terse-cli": "^0.25.3",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "bun": true,
+    "esbuild": true
+  },
+  "description": "Run packed Standard Agents as durable Terse actors with persistent threads, tools and endpoints.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/standardagents/terse-durable-actors-runtime.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "terse-agents": "./bin/terse-agents.mjs"
+  },
+  "exports": {
+    ".": "./src/client.mjs",
+    "./runtime": "./src/runtime.mjs",
+    "./gateway": "./src/gateway.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "scripts/discover.mjs",
+    "scripts/run.mjs",
+    "agents/packed/standardagent-example",
+    "tsconfig.json"
+  ],
+  "private": true
+}

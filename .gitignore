@@ -1,0 +1,8 @@
+node_modules/
+.cache/
+.terse/
+.env
+.env.*
+conformance/results/
+.durable-actors/
+terse.config.json
