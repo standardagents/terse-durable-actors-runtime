@@ -6,3 +6,5 @@ node_modules/
 conformance/results/
 .durable-actors/
 terse.config.json
+dist/
+agents/packed/standardagent-example/index.js

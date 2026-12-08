@@ -3,25 +3,32 @@
   "version": "0.1.1",
   "type": "module",
   "scripts": {
-    "prepare:agents": "node scripts/discover.mjs",
-    "test": "node --test test/*.test.mjs",
-    "dev": "npm run prepare:agents && terse actor dev",
-    "gateway": "node src/gateway.mjs",
-    "example": "node scripts/example.mjs",
-    "deploy": "npm run prepare:agents && terse deploy",
+    "prepare:agents": "node dist/discover.js",
+    "test": "npm run build && tsx --test test/*.test.ts && bun test test/migrations.spec.ts",
+    "dev": "npm run build && npm run prepare:agents && terse actor dev",
+    "gateway": "tsx src/gateway.ts",
+    "example": "tsx scripts/example.ts",
+    "deploy": "npm run build && npm run prepare:agents && terse deploy",
     "typecheck": "tsc --noEmit",
-    "agent": "node bin/terse-agents.mjs run",
-    "conformance": "node scripts/conformance.mjs"
+    "agent": "node dist/terse-agents.js run",
+    "conformance": "npm run build && tsx scripts/conformance.ts",
+    "build": "tsx scripts/build.ts",
+    "prepare": "npm run build",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@standardagents/spec": "0.45.14",
+    "drizzle-orm": "^0.45.4",
     "terse-sdk": "0.25.3",
     "zod": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "bun": "^1.4.5",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "terse-cli": "^0.25.3",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   },
   "allowScripts": {
@@ -37,17 +44,29 @@
     "node": ">=22"
   },
   "bin": {
-    "terse-agents": "./bin/terse-agents.mjs"
+    "terse-agents": "./dist/terse-agents.js"
   },
   "exports": {
-    ".": "./src/client.mjs",
-    "./runtime": "./src/runtime.mjs",
-    "./gateway": "./src/gateway.mjs"
+    ".": {
+      "types": "./types/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./runtime": {
+      "types": "./types/runtime.d.ts",
+      "default": "./dist/runtime.js"
+    },
+    "./gateway": {
+      "types": "./types/gateway.d.ts",
+      "default": "./dist/gateway.js"
+    }
   },
   "files": [
-    "src",
-    "bin",
-    "scripts/discover.mjs",
+    "dist/client.js",
+    "dist/runtime.js",
+    "dist/gateway.js",
+    "dist/terse-agents.js",
+    "types",
+    "src/actor.ts",
     "agents/packed/standardagent-example",
     "tsconfig.json",
     "docs"

@@ -5,7 +5,7 @@
 From a checkout with dependencies installed, run:
 
 ```sh
-node bin/terse-agents.mjs init ../my-actors
+npm exec -- terse-agents init ../my-actors
 cd ../my-actors
 npm install
 npm run dev
@@ -38,6 +38,10 @@ The client defaults to the local Terse server on port 7100. For a different port
 2. Obtain the `terse.config.json` for the hosted project you intend to deploy to. For a new project, run the [Terse CLI](https://docs.useterse.ai/reference/cli) command `terse init <new-project-name>` in an empty parent directory, then copy the generated `terse.config.json` into your host project. Verify the project ID before deploying.
 3. In the host, set any required project secrets with `npx terse secrets add THREAD_INSTANCE_ENV`. For encrypted checkpoints, also set `THREAD_STORAGE_KEY` to a stable base64-encoded 32-byte key. Secret thread environment overrides require encryption. Preserve the key across deployments to keep existing checkpoints readable.
 4. Run `npm run deploy`. Set the actor URL printed by Terse and a project-authorized API key on your calling backend.
+
+## SQLite migrations
+
+Each time Terse constructs a `StandardThread`, the constructor runs pending Drizzle migrations before it accepts requests or alarms. The first migration adopts existing checkpoint rows, including encrypted ones. To change the schema, edit `src/schema.ts`, run `npm run db:generate`, and commit the generated files under `drizzle/`.
 
 ## HTTP endpoints
 
